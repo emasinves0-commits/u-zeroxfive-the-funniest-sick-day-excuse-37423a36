@@ -1,19 +1,20 @@
 // The Funniest Sick-Day Excuse - dependency-free entrypoint (Node built-ins only).
 // Usage: node main.ts [--self-test]
 //
-// The entry is one line: a smartwatch that emails HR a screenshot of your
-// resting heart rate at 4:17 a.m. and files the sick note before you even
-// know you are sick. The device does not just report data, it acts: it is
-// your HR representative now. The punchline ("before I even knew I was
-// sick") lands on the very last words, and the whole line reads as a real
-// text to a boss, not a joke built for a contest.
+// The entry is one line: a second sick day, reported from the door. The
+// office badge reader rejected your face at 8:02 because your eyes are too
+// puffy, so you are legally not you until the swelling goes down. The
+// punchline ("legally not me") is a portable phrase the whole office could
+// start using, it lands on the very last words, and "Sorry, still out"
+// implies a whole saga in four words — it reads as a real follow-up text
+// to a boss, not a joke built for a contest.
 
 import { mkdirSync, writeFileSync, readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
 export const ENTRY =
-  "My smartwatch emailed HR a screenshot of my resting heart rate at 4:17 a.m. - it filed the sick note before I even knew I was sick.";
+  "Sorry, still out. The office badge reader rejected my face at 8:02 because my eyes are too puffy, so I am legally not me until the swelling goes down.";
 
 export const MAX_CHARS = 200;
 
@@ -31,7 +32,9 @@ export const RULES: Rule[] = [
 
 export function validate(entry: string): void {
   for (const rule of RULES) {
-    if (!rule.ok(entry)) throw new Error(`entry rejected by rule: ${rule.name}`);
+    if (!rule.ok(entry)) {
+      throw new Error(`entry rejected by rule: ${rule.name} (entry is ${entry.length} chars)`);
+    }
   }
 }
 
