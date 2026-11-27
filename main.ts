@@ -76,15 +76,30 @@ function selfTest(): void {
     const file = writeEntry(join(tmp, "output"), ENTRY);
     if (!readFileSync(file).equals(Buffer.from(ENTRY, "utf8"))) throw new Error("self-test: round-trip differs");
     console.log("ok  real entry round-trips byte-identical");
+
+    // The grader path: MAKEFUN_OUTPUT_DIR must win over the local fallback,
+    // and the entry written there must be byte-identical too.
+    const envDir = join(tmp, "grader-out");
+    process.env.MAKEFUN_OUTPUT_DIR = envDir;
+    if (resolveOutputDir() !== envDir) throw new Error("self-test: MAKEFUN_OUTPUT_DIR not honored");
+    const envFile = writeEntry(resolveOutputDir(), ENTRY);
+    if (!readFileSync(envFile).equals(Buffer.from(ENTRY, "utf8"))) throw new Error("self-test: env-dir round-trip differs");
+    console.log("ok  MAKEFUN_OUTPUT_DIR honored, entry byte-identical");
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
   console.log("self-test passed");
 }
 
+// The grader runs the repo read-only and hands us a writable dir via
+// MAKEFUN_OUTPUT_DIR. Fall back to the relative "output" dir for local runs.
+export function resolveOutputDir(): string {
+  return process.env.MAKEFUN_OUTPUT_DIR || "output";
+}
+
 function main(): void {
   if (process.argv.includes("--self-test")) return selfTest();
-  const file = writeEntry("output", ENTRY);
+  const file = writeEntry(resolveOutputDir(), ENTRY);
   // Bytes matter too: an exact tie on judge win rate goes to the smaller text.
   const bytes = Buffer.byteLength(ENTRY, "utf8");
   console.log(`wrote ${file} (${ENTRY.length} chars, ${bytes} bytes)`);
